@@ -5,6 +5,7 @@ import NotFound from './pages/NotFound'
 import AddProduct from './pages/products/Add'
 import EditProduct from './pages/products/Edit'
 import ProductDetails from "./pages/products/ProductDetails";
+
 function App() {
   return (
     <>

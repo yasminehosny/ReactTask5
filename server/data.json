@@ -1,9 +1,9 @@
 {
   "products": [
     {
-      "id": 1,
       "name": "Laptop",
-      "price": 15000
+      "price": "150004",
+      "id": 1
     },
     {
       "id": 2,
@@ -14,11 +14,6 @@
       "id": 3,
       "name": "Headphones",
       "price": 1200
-    },
-    {
-      "name": "hh",
-      "price": 99,
-      "id": 4
     }
   ]
 }

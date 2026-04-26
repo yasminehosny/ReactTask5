@@ -1,41 +1,42 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  getAllProductsAction,
+  deleteProductAction,
+} from "../../store/productSlice";
 
 export default function Products() {
-  const [products, setProducts] = useState([]);
-  const [searchVal, setSearchVal] = useState("");
-
- 
-
-  useEffect(() => {
-     (async () => {
-    const res = await axios.get("http://localhost:3000/products");
-    setProducts(res.data);
-  })();
-  }, []);
-
-  const filtered = products.filter((p) =>
-    p.id.toString().includes(searchVal) ||
-    p.name.toLowerCase().includes(searchVal.toLowerCase()) ||
-    p.price.toString().includes(searchVal)
+  const dispatch = useDispatch();
+  const { products, isLoading, error } = useSelector(
+    (state) => state.product
   );
 
+  const [searchVal, setSearchVal] = useState("");
 
-  const handleDelete = async (id) => {
-    await axios.delete(`http://localhost:3000/products/${id}`);
-    setProducts(products.filter((p) => p.id !== id));
+  useEffect(() => {
+    dispatch(getAllProductsAction());
+  }, []);
+
+  const handleDelete = (id) => {
+    dispatch(deleteProductAction(id));
   };
+
+  const filtered = products.filter((p) =>
+    p.name.toLowerCase().includes(searchVal.toLowerCase())
+  );
+
+  if (isLoading) return <h3>Loading...</h3>;
 
   return (
     <div className="container mt-4">
-
       <h2>Products</h2>
 
-      
+      {error && <p className="text-danger">{error}</p>}
+
       <input
         className="form-control mb-3"
-        placeholder="Search by id, name, price"
+        placeholder="Search by name"
         onChange={(e) => setSearchVal(e.target.value)}
       />
 
@@ -46,7 +47,10 @@ export default function Products() {
       <table className="table table-bordered text-center">
         <thead>
           <tr>
-            <th>ID</th><th>Name</th><th>Price</th><th>Actions</th>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Actions</th>
           </tr>
         </thead>
 
@@ -56,13 +60,19 @@ export default function Products() {
               <td>{p.id}</td>
               <td>{p.name}</td>
               <td>{p.price}</td>
-              <td>
 
-                <Link to={`/product/${p.id}`} className="btn btn-info btn-sm me-2">
+              <td>
+                <Link
+                  to={`/product/${p.id}`}
+                  className="btn btn-info btn-sm me-2"
+                >
                   Details
                 </Link>
 
-                <Link to={`/edit/${p.id}`} className="btn btn-warning btn-sm me-2">
+                <Link
+                  to={`/edit/${p.id}`}
+                  className="btn btn-warning btn-sm me-2"
+                >
                   Edit
                 </Link>
 
@@ -72,7 +82,6 @@ export default function Products() {
                 >
                   Delete
                 </button>
-
               </td>
             </tr>
           ))}

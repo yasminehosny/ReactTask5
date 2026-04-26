@@ -1,32 +1,55 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { useNavigate, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  getProductByIdAction,
+  updateProductAction,
+} from "../../store/productSlice";
 
 export default function EditProduct() {
   const [form, setForm] = useState({ name: "", price: "" });
+
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
+  const { product, isLoading, error } = useSelector(
+    (state) => state.product
+  );
+
+ 
   useEffect(() => {
-    axios
-      .get(`http://localhost:3000/products/${id}`)
-      .then((res) => setForm(res.data));
-  }, [id]);
+    dispatch(getProductByIdAction(id));
+  }, [dispatch, id]);
+
+ 
+  useEffect(() => {
+    if (product) {
+      setForm({
+        name: product.name || "",
+        price: product.price || "",
+      });
+    }
+  }, [product]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
-    await axios.put(`http://localhost:3000/products/${id}`, form);
+    dispatch(updateProductAction({ id, product: form }));
     navigate("/");
   };
+
+  if (isLoading) return <h3>Loading...</h3>;
 
   return (
     <div className="container mt-4">
       <h2>Edit Product</h2>
+
+      {error && <p className="text-danger">{error}</p>}
 
       <form onSubmit={handleSubmit}>
         <input
@@ -35,6 +58,7 @@ export default function EditProduct() {
           value={form.name}
           className="form-control mb-2"
           onChange={handleChange}
+          placeholder="Product Name"
         />
 
         <input
@@ -43,6 +67,7 @@ export default function EditProduct() {
           value={form.price}
           className="form-control mb-2"
           onChange={handleChange}
+          placeholder="Product Price"
         />
 
         <button className="btn btn-warning">Update</button>
